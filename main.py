@@ -640,7 +640,6 @@ def _build_intensity_dataframe(areas_imp, metadata, stats_18, stats_25, group_na
     mask = metadata["response_group"] == group_name
     areas_group = areas_imp.loc[mask]
 
-    # Intensidad media de cada proteína
     intensity = areas_group.mean(axis=0)
 
     m18 = stats_18.set_index("UniProt")[["log2FC", "p_value"]]
@@ -683,14 +682,12 @@ def _build_intensity_dataframe(areas_imp, metadata, stats_18, stats_25, group_na
 
 def _plot_intensity_histogram(df, version_name, output_path):
     colors = {
-        # "Neither": "#BDBDBD",
         "1.8 only": "#2196F3",
         "2.5 only": "#FF9800",
         "Both": "#6A0DAD",
     }
 
     order = [
-        # "Neither",
         "1.8 only",
         "2.5 only",
         "Both",
