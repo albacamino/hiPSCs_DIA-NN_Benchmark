@@ -637,7 +637,6 @@ def _plot_cv_boxplot(areas_imp_18, areas_imp_25, metadata, out_dir):
 
 
 def _build_intensity_dataframe(areas_imp, metadata, stats_18, stats_25, group_name):
-
     mask = metadata["response_group"] == group_name
     areas_group = areas_imp.loc[mask]
 
@@ -683,7 +682,6 @@ def _build_intensity_dataframe(areas_imp, metadata, stats_18, stats_25, group_na
 
 
 def _plot_intensity_histogram(df, version_name, output_path):
-
     colors = {
         # "Neither": "#BDBDBD",
         "1.8 only": "#2196F3",
@@ -727,7 +725,6 @@ def _plot_intensity_histogram(df, version_name, output_path):
 
 
 def _plot_logFC_pca(logFC_matrix, metadata, output_path):
-
     X = StandardScaler().fit_transform(logFC_matrix)
 
     pca = PCA(n_components=2)
