@@ -227,17 +227,23 @@ def _plot_pca(areas, metadata, output_path, hue="cell_line", style="drug_treatme
         alpha=0.9,
         ax=ax,
     )
-    ax.set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0] * 100:.1f}%)", fontsize=35, labelpad=5)
-    ax.set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1] * 100:.1f}%)", fontsize=35, labelpad=5)
+    ax.set_xlabel(
+        f"PC1 ({pca.explained_variance_ratio_[0] * 100:.1f}%)", fontsize=35, labelpad=5
+    )
+    ax.set_ylabel(
+        f"PC2 ({pca.explained_variance_ratio_[1] * 100:.1f}%)", fontsize=35, labelpad=5
+    )
 
     ax.tick_params(axis="both", which="major", labelsize=20, length=6, width=1.5)
-    
+
     ax.legend(
-        fontsize=24, bbox_to_anchor=(1.02, 1), loc="upper left", frameon=True, edgecolor="black"
+        fontsize=24,
+        bbox_to_anchor=(1.02, 1),
+        loc="upper left",
+        frameon=True,
+        edgecolor="black",
     )
     plt.tight_layout(rect=[0, 0, 0.85, 1])
-
-    
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     plt.savefig(output_path, dpi=600, bbox_inches="tight")
@@ -354,7 +360,6 @@ def _build_logFC_matrix(stats_dict):
     dfs = []
 
     for cl, stats in stats_dict.items():
-
         df = (
             stats[["UniProt", "log2FC"]]
             .set_index("UniProt")
@@ -621,7 +626,7 @@ def _plot_cv_boxplot(areas_imp_18, areas_imp_25, metadata, out_dir):
         spine.set_linewidth(1)
         spine.set_color("black")
 
-    ax.legend(frameon=True, fontsize=20, loc= "upper right")
+    ax.legend(frameon=True, fontsize=20, loc="upper right")
     ax.tick_params(axis="x", rotation=90, labelsize=20)
 
     ax.set_ylim(0, cv_all["CV"].quantile(0.95) * 1.1)  # clip extreme outliers
@@ -629,6 +634,7 @@ def _plot_cv_boxplot(areas_imp_18, areas_imp_25, metadata, out_dir):
 
     plt.savefig(out_dir / "cv_boxplot.png", dpi=300, bbox_inches="tight")
     plt.close()
+
 
 def _build_intensity_dataframe(areas_imp, metadata, stats_18, stats_25, group_name):
 
@@ -660,14 +666,12 @@ def _build_intensity_dataframe(areas_imp, metadata, stats_18, stats_25, group_na
     merged["log2FC_18"] = merged["log2FC_18"].fillna(0)
     merged["log2FC_25"] = merged["log2FC_25"].fillna(0)
 
-    sig18 = (
-        (merged["p_value_18"] < P_VALUE_THRESHOLD)
-        & (merged["log2FC_18"].abs() > LOG2FC_THRESHOLD)
+    sig18 = (merged["p_value_18"] < P_VALUE_THRESHOLD) & (
+        merged["log2FC_18"].abs() > LOG2FC_THRESHOLD
     )
 
-    sig25 = (
-        (merged["p_value_25"] < P_VALUE_THRESHOLD)
-        & (merged["log2FC_25"].abs() > LOG2FC_THRESHOLD)
+    sig25 = (merged["p_value_25"] < P_VALUE_THRESHOLD) & (
+        merged["log2FC_25"].abs() > LOG2FC_THRESHOLD
     )
 
     merged["category"] = "Neither"
@@ -677,28 +681,26 @@ def _build_intensity_dataframe(areas_imp, metadata, stats_18, stats_25, group_na
 
     return merged
 
+
 def _plot_intensity_histogram(df, version_name, output_path):
 
     colors = {
-        #"Neither": "#BDBDBD",
+        # "Neither": "#BDBDBD",
         "1.8 only": "#2196F3",
         "2.5 only": "#FF9800",
         "Both": "#6A0DAD",
     }
 
     order = [
-        #"Neither",
+        # "Neither",
         "1.8 only",
         "2.5 only",
         "Both",
     ]
 
-    data = [
-        df.loc[df["category"] == cat, "intensity"]
-        for cat in order
-    ]
+    data = [df.loc[df["category"] == cat, "intensity"] for cat in order]
 
-    fig, ax = plt.subplots(figsize=(9,6))
+    fig, ax = plt.subplots(figsize=(9, 6))
 
     plt.hist(
         data,
@@ -716,16 +718,12 @@ def _plot_intensity_histogram(df, version_name, output_path):
     ax.tick_params(axis="both", which="major", labelsize=20, length=6, width=1.5)
 
     ax.legend(
-        fontsize=20,
-        title_fontsize=20,
-        bbox_to_anchor=(1.05,1),
-        loc="upper left"
+        fontsize=20, title_fontsize=20, bbox_to_anchor=(1.05, 1), loc="upper left"
     )
 
     plt.tight_layout()
     plt.savefig(output_path, dpi=600)
     plt.close()
-
 
 
 def _plot_logFC_pca(logFC_matrix, metadata, output_path):
@@ -735,26 +733,17 @@ def _plot_logFC_pca(logFC_matrix, metadata, output_path):
     pca = PCA(n_components=2)
     pcs = pca.fit_transform(X)
 
-    pca_df = pd.DataFrame(
-        pcs,
-        columns=["PC1", "PC2"],
-        index=logFC_matrix.index
-    )
+    pca_df = pd.DataFrame(pcs, columns=["PC1", "PC2"], index=logFC_matrix.index)
 
     pca_df["cell_line"] = pca_df.index
-
 
     # colores únicos para cada línea celular
     palette = {
         cl: color
-        for cl, color in zip(
-            CELL_LINES,
-            sns.color_palette("tab10", len(CELL_LINES))
-        )
+        for cl, color in zip(CELL_LINES, sns.color_palette("tab10", len(CELL_LINES)))
     }
 
-
-    fig, ax = plt.subplots(figsize=(10,8))
+    fig, ax = plt.subplots(figsize=(10, 8))
 
     sns.scatterplot(
         data=pca_df,
@@ -765,39 +754,32 @@ def _plot_logFC_pca(logFC_matrix, metadata, output_path):
         s=260,
         edgecolor="k",
         linewidth=1,
-        ax=ax
+        ax=ax,
     )
 
     ax.set_xlabel(
-        f"PC1 ({pca.explained_variance_ratio_[0]*100:.1f}%)",
-        fontsize=35, labelpad=5
+        f"PC1 ({pca.explained_variance_ratio_[0] * 100:.1f}%)", fontsize=35, labelpad=5
     )
 
     ax.set_ylabel(
-        f"PC2 ({pca.explained_variance_ratio_[1]*100:.1f}%)",
-        fontsize=35, labelpad=5
+        f"PC2 ({pca.explained_variance_ratio_[1] * 100:.1f}%)", fontsize=35, labelpad=5
     )
     ax.tick_params(axis="both", which="major", labelsize=20, length=6, width=1.5)
-
 
     ax.legend(
         title="Cell line",
         fontsize=24,
         title_fontsize=24,
-        bbox_to_anchor=(1.05,1),
-        loc="upper left"
+        bbox_to_anchor=(1.05, 1),
+        loc="upper left",
     )
-
 
     plt.tight_layout()
 
-    plt.savefig(
-        output_path,
-        dpi=600,
-        bbox_inches="tight"
-    )
+    plt.savefig(output_path, dpi=600, bbox_inches="tight")
 
     plt.close()
+
 
 if __name__ == "__main__":
     np.random.seed(RANDOM_SEED)
@@ -823,9 +805,7 @@ if __name__ == "__main__":
             areas_norm, metadata, output_dir / "per_cell_line"
         )
         _plot_logFC_pca(
-        merged_logFC,
-        metadata,
-        output_dir / "per_cell_line" / "pca_logFC.png"
+            merged_logFC, metadata, output_dir / "per_cell_line" / "pca_logFC.png"
         )
 
         # 3) High vs Low responders
@@ -854,10 +834,8 @@ if __name__ == "__main__":
         cross_dir,
     )
 
-
     for version in ["DIANN1.8", "DIANN2.5"]:
         for group in ["high", "low"]:
-
             df = _build_intensity_dataframe(
                 results[version]["areas_imp"],
                 metadata,
@@ -869,5 +847,5 @@ if __name__ == "__main__":
             _plot_intensity_histogram(
                 df,
                 f"{version} — {group.upper()} responders",
-                cross_dir / f"hist_{version}_{group}.png"
+                cross_dir / f"hist_{version}_{group}.png",
             )
