@@ -384,7 +384,6 @@ def run_comparison_1_global(areas_norm, metadata, out_dir):
         stats["log2FC"].abs() > LOG2FC_THRESHOLD
     )
     sig_prots = stats.loc[sig_mask, "UniProt"].tolist()
-    print(len(sig_prots))
     if sig_prots:
         data = areas_norm[sig_prots].T  # proteins * samples
         col_colors = metadata.loc[data.columns, "drug_treatment"].map(DRUG_PALETTE)
