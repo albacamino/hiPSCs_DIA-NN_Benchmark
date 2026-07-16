@@ -695,7 +695,7 @@ def _plot_intensity_histogram(df, version_name, output_path):
 
     data = [df.loc[df["category"] == cat, "intensity"] for cat in order]
 
-    fig, ax = plt.subplots(figsize=(9, 6))
+    _, ax = plt.subplots(figsize=(9, 6))
 
     plt.hist(
         data,
