@@ -12,7 +12,9 @@ from scipy.stats import ttest_ind
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
+from scipy.stats import pearsonr
 from statsmodels.stats.multitest import multipletests
+
 
 RANDOM_SEED = 42
 P_VALUE_THRESHOLD = 0.05
@@ -567,6 +569,14 @@ def _plot_diann_scatter(stats_18, stats_25, out_dir):
 
     plt.savefig(out_dir / "scatter_diann_1.8_vs_2.5.png", dpi=300, bbox_inches="tight")
     plt.close()
+
+    # Pearson correlation
+    r, p = pearsonr(
+        merged["log2FC_18"],
+        merged["log2FC_25"],
+    )
+    print(f"Pearson r = {r:.3f}")
+ 
 
 
 def _plot_cv_boxplot(areas_imp_18, areas_imp_25, metadata, out_dir):
